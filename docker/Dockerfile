@@ -19,7 +19,7 @@ RUN mkdir -p /default-config/config /default-config/extensions/ &&  \
     apt-get update &&  \
     apt-get install -y --no-install-recommends \
     gcc python3-dev build-essential libssl-dev libffi-dev zlib1g-dev \
-    python3-grpcio curl pkg-config libssl-dev &&  \
+    python3-grpcio curl pkg-config &&  \
     case "$TARGETPLATFORM" in \
         "linux/amd64") DEFAULT_HOST="x86_64-unknown-linux-gnu";; \
         "linux/386") DEFAULT_HOST="i686-unknown-linux-gnu";; \
@@ -43,15 +43,16 @@ if [ ! -f "$FIRSTLAUNCH" ]; then\n\
 fi\n\
 echo "nameserver 8.8.8.8" >> /etc/resolv.conf\n\
 python /thingsboard_gateway/tb_gateway.py' > /start-gateway.sh && chmod +x /start-gateway.sh && \
-    python3 -m pip install --no-cache-dir --upgrade pip setuptools wheel && \
+    python3 -m pip install --no-cache-dir --upgrade "pip<70" "setuptools<70" "wheel<70" && \
     python3 -m pip install --no-cache-dir cryptography && \
     python3 -m pip install --no-cache-dir -r requirements.txt && \
-    RUN rustup self uninstall -y || { \
+    rustup self uninstall -y || { \
         echo "rustup uninstall failed, removing manually..."; \
         rm -rf /root/.rustup /root/.cargo; \
     } && \
-    apt-get remove --purge -y gcc python3-dev build-essential libssl-dev libffi-dev zlib1g-dev pkg-config && \
-    apt-get autoremove -y
+    apt-get remove --purge -y gcc python3-dev build-essential libssl-dev libffi-dev zlib1g-dev pkg-config python3.13-minimal libpython3.13-minimal || true && \
+    apt-get autoremove -y && \
+    rm -rf /var/lib/apt/lists/* /tmp/*
 
 VOLUME ["${configs}", "${extensions}", "${logs}"]
 

@@ -1,8 +1,6 @@
-setuptools
 packaging==23.1
 jsonpath-rw
 regex
-pip
 PyYAML
 simplejson
 orjson
@@ -34,5 +32,4 @@ requests
 aiohttp
 puresnmp>=2.0.0
 slixmpp
-wheel
 PySocks

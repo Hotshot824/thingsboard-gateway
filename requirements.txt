@@ -1,8 +1,6 @@
-setuptools
 packaging==23.1
 jsonpath-rw
 regex
-pip
 PyYAML
 simplejson
 orjson
